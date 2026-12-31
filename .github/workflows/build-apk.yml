@@ -39,3 +39,31 @@ jobs:
         with:
           name: pickupsafe-release-apk
           path: greatest-main/Source-Code/build/app/outputs/flutter-apk/app-release.apk
+
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: greatest-main/Source-Code
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Web App (Laptops, iOS & Android browsers)
+        run: flutter build web --release
+
+      - name: Upload PickupSafe Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pickupsafe-web-app
+          path: greatest-main/Source-Code/build/web
