@@ -30,6 +30,13 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
   final _passwordCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
 
+  // Child linking / registration fields
+  final _studentNameCtrl = TextEditingController();
+  final _admissionNoCtrl = TextEditingController();
+  final _classCtrl = TextEditingController();
+  final _sectionCtrl = TextEditingController();
+  final List<Map<String, String>> _linkedChildren = [];
+
   late final AnimationController _animController;
   late final Animation<double> _cardFade;
   late final Animation<Offset> _cardSlide;
@@ -75,7 +82,39 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
     _mobileCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmCtrl.dispose();
+    _studentNameCtrl.dispose();
+    _admissionNoCtrl.dispose();
+    _classCtrl.dispose();
+    _sectionCtrl.dispose();
     super.dispose();
+  }
+
+  void _addOrLinkChild() {
+    final admission = _admissionNoCtrl.text.trim();
+    final studentName = _studentNameCtrl.text.trim();
+    final studentClass = _classCtrl.text.trim();
+    final section = _sectionCtrl.text.trim();
+    if (admission.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter an Admission Number to link a student.'),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _linkedChildren.add({
+        'name': studentName.isEmpty ? 'Linked Student ($admission)' : studentName,
+        'admissionNo': admission,
+        'grade': studentClass.isEmpty
+            ? 'Pending verification'
+            : '$studentClass${section.isEmpty ? '' : ' - $section'}',
+      });
+      _studentNameCtrl.clear();
+      _admissionNoCtrl.clear();
+      _classCtrl.clear();
+      _sectionCtrl.clear();
+    });
   }
 
   void _submit() {
@@ -315,6 +354,122 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
                                       ? 'Passwords do not match'
                                       : null,
                                 ),
+                                const SizedBox(height: 18),
+                                Divider(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  'Link Student(s) by Admission Number',
+                                  style: textTheme.titleSmall?.copyWith(
+                                    color: Background3D.turquoise,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                TextFormField(
+                                  controller: _studentNameCtrl,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Student Full Name',
+                                    icon: Icons.child_care_outlined,
+                                    hint: 'e.g., Aarav Sharma',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                TextFormField(
+                                  controller: _admissionNoCtrl,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Admission Number',
+                                    icon: Icons.confirmation_number_outlined,
+                                    hint: 'e.g., STU-101',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: TextFormField(
+                                        controller: _classCtrl,
+                                        style:
+                                            const TextStyle(color: Colors.white),
+                                        decoration: _glassDecoration(
+                                          label: 'Class',
+                                          icon: Icons.school_outlined,
+                                          hint: 'Grade 4',
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: TextFormField(
+                                        controller: _sectionCtrl,
+                                        style:
+                                            const TextStyle(color: Colors.white),
+                                        decoration: _glassDecoration(
+                                          label: 'Section',
+                                          icon: Icons.grid_view_outlined,
+                                          hint: 'A',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  onPressed: _addOrLinkChild,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Background3D.turquoise,
+                                    side: const BorderSide(
+                                      color: Background3D.turquoise,
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.add_link),
+                                  label: const Text('Add / Link Another Child'),
+                                ),
+                                if (_linkedChildren.isNotEmpty) ...[
+                                  const SizedBox(height: 10),
+                                  ..._linkedChildren.asMap().entries.map(
+                                        (entry) => Card(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.10),
+                                          margin:
+                                              const EdgeInsets.only(bottom: 6),
+                                          child: ListTile(
+                                            dense: true,
+                                            leading: const Icon(
+                                              Icons.person_outline,
+                                              color: Background3D.turquoise,
+                                            ),
+                                            title: Text(
+                                              entry.value['name'] ?? '',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            subtitle: Text(
+                                              '${entry.value['admissionNo']} • ${entry.value['grade']}',
+                                              style: const TextStyle(
+                                                color: Colors.white70,
+                                              ),
+                                            ),
+                                            trailing: IconButton(
+                                              icon: const Icon(
+                                                Icons.close,
+                                                color: Colors.white70,
+                                                size: 18,
+                                              ),
+                                              onPressed: () => setState(
+                                                () => _linkedChildren
+                                                    .removeAt(entry.key),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                ],
                                 const SizedBox(height: 22),
                                 FilledButton.icon(
                                   onPressed: _submit,
