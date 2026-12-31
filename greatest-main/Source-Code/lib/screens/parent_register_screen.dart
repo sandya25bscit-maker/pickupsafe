@@ -1,0 +1,355 @@
+import 'dart:ui';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../models/pickup_models.dart';
+import '../utils/responsive_layout.dart';
+import '../widgets/background_3d.dart';
+import '../widgets/pickupsafe_logo.dart';
+
+/// Dedicated Parent Registration Page featuring a premium 3D glassmorphism
+/// card and smooth entrance animations over the PickupSafe animated backdrop.
+class ParentRegisterScreen extends StatefulWidget {
+  const ParentRegisterScreen({
+    super.key,
+    required this.onRegistered,
+  });
+
+  final ValueChanged<UserRole> onRegistered;
+
+  @override
+  State<ParentRegisterScreen> createState() => _ParentRegisterScreenState();
+}
+
+class _ParentRegisterScreenState extends State<ParentRegisterScreen>
+    with SingleTickerProviderStateMixin {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _emailCtrl = TextEditingController();
+  final _mobileCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _confirmCtrl = TextEditingController();
+
+  late final AnimationController _animController;
+  late final Animation<double> _cardFade;
+  late final Animation<Offset> _cardSlide;
+  late final Animation<double> _logoScale;
+
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 950),
+    )..forward();
+
+    _cardFade = CurvedAnimation(
+      parent: _animController,
+      curve: const Interval(0.1, 1.0, curve: Curves.easeOut),
+    );
+    _cardSlide = Tween<Offset>(
+      begin: const Offset(0, 0.12),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animController,
+        curve: const Interval(0.1, 0.95, curve: Curves.easeOutCubic),
+      ),
+    );
+    _logoScale = Tween<double>(begin: 0.78, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animController,
+        curve: const Interval(0.0, 0.7, curve: Curves.easeOutBack),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    _nameCtrl.dispose();
+    _emailCtrl.dispose();
+    _mobileCtrl.dispose();
+    _passwordCtrl.dispose();
+    _confirmCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Welcome to PickupSafe, ${_nameCtrl.text.trim()}! Parent account created.',
+        ),
+      ),
+    );
+    widget.onRegistered(UserRole.parent);
+  }
+
+  InputDecoration _glassDecoration({
+    required String label,
+    required IconData icon,
+    String? hint,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: const TextStyle(color: Colors.white70),
+      hintText: hint,
+      hintStyle: const TextStyle(color: Colors.white38),
+      prefixIcon: Icon(icon, color: Background3D.turquoise),
+      suffixIcon: suffixIcon,
+      filled: true,
+      fillColor: Colors.white.withValues(alpha: 0.08),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(
+          color: Background3D.turquoise,
+          width: 1.6,
+        ),
+      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Parent Registration'),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      extendBodyBehindAppBar: true,
+      body: Background3D(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: ResponsiveLayout.isTablet(context) ? 470 : 410,
+                ),
+                child: SlideTransition(
+                  position: _cardSlide,
+                  child: FadeTransition(
+                    opacity: _cardFade,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(30),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                        child: Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Background3D.navyBlue.withValues(alpha: 0.78),
+                                const Color(0xFF10315E).withValues(alpha: 0.68),
+                              ],
+                            ),
+                            border: Border.all(
+                              color:
+                                  Background3D.turquoise.withValues(alpha: 0.55),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.42),
+                                blurRadius: 32,
+                                offset: const Offset(0, 18),
+                              ),
+                              BoxShadow(
+                                color: Background3D.turquoise
+                                    .withValues(alpha: 0.14),
+                                blurRadius: 24,
+                                spreadRadius: -2,
+                              ),
+                            ],
+                          ),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ScaleTransition(
+                                  scale: _logoScale,
+                                  child: const Center(
+                                    child: PickupSafeLogo(
+                                      size: 56,
+                                      onDark: true,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                Text(
+                                  'Parent Account',
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.headlineSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Track your child’s pickup & drop safely in real time',
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                TextFormField(
+                                  controller: _nameCtrl,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Parent Full Name',
+                                    icon: Icons.family_restroom,
+                                    hint: 'e.g., Priya Sharma',
+                                  ),
+                                  validator: (v) => (v ?? '').trim().length < 2
+                                      ? 'Enter parent full name'
+                                      : null,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _emailCtrl,
+                                  keyboardType: TextInputType.emailAddress,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Email Address',
+                                    icon: Icons.email_outlined,
+                                    hint: 'parent@example.com',
+                                  ),
+                                  validator: (v) {
+                                    final s = (v ?? '').trim();
+                                    return (!s.contains('@') || !s.contains('.'))
+                                        ? 'Enter a valid email address'
+                                        : null;
+                                  },
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _mobileCtrl,
+                                  keyboardType: TextInputType.phone,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Mobile Number',
+                                    icon: Icons.phone_android_outlined,
+                                    hint: '9845011223',
+                                  ),
+                                  validator: (v) => (v ?? '')
+                                              .replaceAll(RegExp(r'\D'), '')
+                                              .length <
+                                          10
+                                      ? 'Enter a valid 10-digit mobile number'
+                                      : null,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _passwordCtrl,
+                                  obscureText: _obscurePassword,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Password',
+                                    icon: Icons.lock_outline,
+                                    suffixIcon: IconButton(
+                                      tooltip: _obscurePassword
+                                          ? 'Show password'
+                                          : 'Hide password',
+                                      icon: Icon(
+                                        _obscurePassword
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                        color: Colors.white70,
+                                      ),
+                                      onPressed: () => setState(
+                                        () => _obscurePassword =
+                                            !_obscurePassword,
+                                      ),
+                                    ),
+                                  ),
+                                  validator: (v) => (v ?? '').length < 6
+                                      ? 'Minimum 6 characters required'
+                                      : null,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _confirmCtrl,
+                                  obscureText: _obscureConfirm,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Confirm Password',
+                                    icon: Icons.lock_reset_outlined,
+                                    suffixIcon: IconButton(
+                                      tooltip: _obscureConfirm
+                                          ? 'Show password'
+                                          : 'Hide password',
+                                      icon: Icon(
+                                        _obscureConfirm
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                        color: Colors.white70,
+                                      ),
+                                      onPressed: () => setState(
+                                        () =>
+                                            _obscureConfirm = !_obscureConfirm,
+                                      ),
+                                    ),
+                                  ),
+                                  validator: (v) => v != _passwordCtrl.text
+                                      ? 'Passwords do not match'
+                                      : null,
+                                ),
+                                const SizedBox(height: 22),
+                                FilledButton.icon(
+                                  onPressed: _submit,
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: Background3D.electricBlue,
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 15,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.verified_user),
+                                  label: const Text(
+                                    'Create Parent Account',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
