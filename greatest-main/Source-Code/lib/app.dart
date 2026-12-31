@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'providers/app_state_provider.dart';
-import 'screens/calculator_screen.dart';
+import 'providers/pickup_safe_provider.dart';
+import 'screens/admin_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/driver_screen.dart';
+import 'screens/parent_screen.dart';
+import 'screens/teacher_screen.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -15,25 +16,24 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
-  final AppStateProvider _state = AppStateProvider();
+  final PickupSafeProvider _provider = PickupSafeProvider();
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _state.addListener(_onStateChanged);
-    _state.init();
+    _provider.addListener(_onChanged);
   }
 
   @override
   void dispose() {
-    _state.removeListener(_onStateChanged);
-    _state.dispose();
+    _provider.removeListener(_onChanged);
+    _provider.dispose();
     super.dispose();
   }
 
-  void _onStateChanged() {
+  void _onChanged() {
     if (mounted) setState(() {});
   }
 
@@ -46,30 +46,28 @@ class _RainWaterAppState extends State<RainWaterApp> {
   }
 
   static const _titles = <String>[
-    'RainWater Calculator',
-    'Calculate',
-    'History',
-    'Guide',
+    'PickupSafe',
+    'Parent Portal',
+    'Driver Console',
+    'Class Teacher',
+    'School Admin',
   ];
 
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
       DashboardScreen(
-        onCalculate: () => setState(() => _selectedIndex = 1),
-        entries: _state.entries,
+        provider: _provider,
+        onSelectTab: (index) => setState(() => _selectedIndex = index),
       ),
-      CalculatorScreen(onSave: _state.addEntry),
-      HistoryScreen(
-        entries: _state.entries,
-        onDelete: _state.deleteEntry,
-        onClear: _state.clearEntries,
-      ),
-      const GuideScreen(),
+      ParentScreen(provider: _provider),
+      DriverScreen(provider: _provider),
+      TeacherScreen(provider: _provider),
+      AdminScreen(provider: _provider),
     ];
 
     return MaterialApp(
-      title: 'RainWater Calculator',
+      title: 'PickupSafe',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
@@ -101,19 +99,24 @@ class _RainWaterAppState extends State<RainWaterApp> {
                   label: 'Home',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.calculate_outlined),
-                  selectedIcon: Icon(Icons.calculate),
-                  label: 'Calculate',
+                  icon: Icon(Icons.family_restroom_outlined),
+                  selectedIcon: Icon(Icons.family_restroom),
+                  label: 'Parents',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.history_outlined),
-                  selectedIcon: Icon(Icons.history),
-                  label: 'History',
+                  icon: Icon(Icons.directions_bus_outlined),
+                  selectedIcon: Icon(Icons.directions_bus),
+                  label: 'Driver',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.menu_book_outlined),
-                  selectedIcon: Icon(Icons.menu_book),
-                  label: 'Guide',
+                  icon: Icon(Icons.school_outlined),
+                  selectedIcon: Icon(Icons.school),
+                  label: 'Teacher',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.admin_panel_settings_outlined),
+                  selectedIcon: Icon(Icons.admin_panel_settings),
+                  label: 'Admin',
                 ),
               ],
             ),
