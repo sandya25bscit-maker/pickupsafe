@@ -7,6 +7,7 @@ import 'screens/driver_screen.dart';
 import 'screens/parent_screen.dart';
 import 'screens/teacher_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/background_3d.dart';
 
 class RainWaterApp extends StatefulWidget {
   const RainWaterApp({super.key});
@@ -87,7 +88,9 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 ),
               ],
             ),
-            body: IndexedStack(index: _selectedIndex, children: destinations),
+            body: Background3D(
+              child: IndexedStack(index: _selectedIndex, children: destinations),
+            ),
             bottomNavigationBar: NavigationBar(
               selectedIndex: _selectedIndex,
               onDestinationSelected: (index) =>
