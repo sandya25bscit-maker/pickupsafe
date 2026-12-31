@@ -8,6 +8,7 @@ import 'screens/parent_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/teacher_screen.dart';
 import 'theme/app_theme.dart';
+import 'utils/responsive_layout.dart';
 import 'widgets/background_3d.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -80,6 +81,13 @@ class _RainWaterAppState extends State<RainWaterApp> {
           : Builder(
         builder: (innerContext) {
           final isDark = Theme.of(innerContext).brightness == Brightness.dark;
+          final isTablet = ResponsiveLayout.isTablet(innerContext);
+          final bodyContent = Background3D(
+            child: ResponsiveLayout.constrain(
+              IndexedStack(index: _selectedIndex, children: destinations),
+            ),
+          );
+
           return Scaffold(
             appBar: AppBar(
               title: Text(_titles[_selectedIndex]),
@@ -92,41 +100,81 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 ),
               ],
             ),
-            body: Background3D(
-              child: IndexedStack(index: _selectedIndex, children: destinations),
-            ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) =>
-                  setState(() => _selectedIndex = index),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.family_restroom_outlined),
-                  selectedIcon: Icon(Icons.family_restroom),
-                  label: 'Parents',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.directions_bus_outlined),
-                  selectedIcon: Icon(Icons.directions_bus),
-                  label: 'Driver',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.school_outlined),
-                  selectedIcon: Icon(Icons.school),
-                  label: 'Teacher',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.admin_panel_settings_outlined),
-                  selectedIcon: Icon(Icons.admin_panel_settings),
-                  label: 'Admin',
-                ),
-              ],
-            ),
+            body: isTablet
+                ? Row(
+                    children: [
+                      NavigationRail(
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: (index) =>
+                            setState(() => _selectedIndex = index),
+                        labelType: NavigationRailLabelType.all,
+                        destinations: const [
+                          NavigationRailDestination(
+                            icon: Icon(Icons.home_outlined),
+                            selectedIcon: Icon(Icons.home),
+                            label: Text('Home'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.family_restroom_outlined),
+                            selectedIcon: Icon(Icons.family_restroom),
+                            label: Text('Parents'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.directions_bus_outlined),
+                            selectedIcon: Icon(Icons.directions_bus),
+                            label: Text('Driver'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.school_outlined),
+                            selectedIcon: Icon(Icons.school),
+                            label: Text('Teacher'),
+                          ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.admin_panel_settings_outlined),
+                            selectedIcon: Icon(Icons.admin_panel_settings),
+                            label: Text('Admin'),
+                          ),
+                        ],
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: bodyContent),
+                    ],
+                  )
+                : bodyContent,
+            bottomNavigationBar: isTablet
+                ? null
+                : NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) =>
+                        setState(() => _selectedIndex = index),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.home_outlined),
+                        selectedIcon: Icon(Icons.home),
+                        label: 'Home',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.family_restroom_outlined),
+                        selectedIcon: Icon(Icons.family_restroom),
+                        label: 'Parents',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.directions_bus_outlined),
+                        selectedIcon: Icon(Icons.directions_bus),
+                        label: 'Driver',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.school_outlined),
+                        selectedIcon: Icon(Icons.school),
+                        label: 'Teacher',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.admin_panel_settings_outlined),
+                        selectedIcon: Icon(Icons.admin_panel_settings),
+                        label: 'Admin',
+                      ),
+                    ],
+                  ),
           );
         },
       ),
