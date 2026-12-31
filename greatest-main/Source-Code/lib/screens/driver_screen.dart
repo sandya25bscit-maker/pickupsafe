@@ -3,10 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../models/pickup_models.dart';
 import '../providers/pickup_safe_provider.dart';
 
-class DriverScreen extends StatelessWidget {
+/// Dedicated Driver Dashboard displaying vehicle information, route status,
+/// assigned students, pickup status, and OTP-verified drop status.
+class DriverScreen extends StatefulWidget {
   const DriverScreen({super.key, required this.provider});
 
   final PickupSafeProvider provider;
+
+  @override
+  State<DriverScreen> createState() => _DriverScreenState();
+}
+
+class _DriverScreenState extends State<DriverScreen> {
+  String _routeStatus = 'On Schedule';
 
   void _showOtpDialog(
     BuildContext context,
@@ -34,7 +43,7 @@ class DriverScreen extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              final ok = provider.verifyOtpAndUpdate(
+              final ok = widget.provider.verifyOtpAndUpdate(
                 student.id,
                 controller.text,
                 targetStatus,
@@ -58,6 +67,12 @@ class DriverScreen extends StatelessWidget {
     );
   }
 
+  String _dropLabel(PickupStatus status) => switch (status) {
+        PickupStatus.droppedOff => 'Dropped Safely',
+        PickupStatus.boarded => 'In Transit',
+        _ => 'Pending',
+      };
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -67,41 +82,67 @@ class DriverScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
+          // Vehicle Information & Route Status card
           Card(
             color: colors.primaryContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.directions_bus,
-                      size: 32, color: colors.onPrimaryContainer),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Driver Route Console',
-                          style: textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colors.onPrimaryContainer,
-                          ),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.directions_bus,
+                        size: 32,
+                        color: colors.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'School Bus #12 • TN-37-PS-2048',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                            Text(
+                              'Route 1 • North Gate • Capacity: 32 Seats',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Verify OTP before boarding or safe drop-off.',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colors.onPrimaryContainer,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    children: ['On Schedule', 'En Route', 'Completed'].map(
+                      (status) => ChoiceChip(
+                        label: Text(status),
+                        selected: _routeStatus == status,
+                        onSelected: (_) =>
+                            setState(() => _routeStatus = status),
+                      ),
+                    ).toList(),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 14),
-          ...provider.students.map(
+          Text(
+            'Assigned Students (${widget.provider.students.length})',
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          ...widget.provider.students.map(
             (student) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
@@ -123,7 +164,7 @@ class DriverScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${student.busRoute} • ${student.stopName}',
+                                  '${student.grade} • ${student.stopName}',
                                   style: textTheme.bodySmall?.copyWith(
                                     color: colors.onSurfaceVariant,
                                   ),
@@ -134,17 +175,25 @@ class DriverScreen extends StatelessWidget {
                           Chip(label: Text(student.status.label)),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Pickup: ${student.status.label}  •  Drop: ${_dropLabel(student.status)}',
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
                           FilledButton.tonalIcon(
-                            onPressed: () => provider.updateStatus(
+                            onPressed: () => widget.provider.updateStatus(
                               student.id,
                               PickupStatus.boarded,
                               actorRole: 'Driver',
-                              note: 'Boarded school bus',
+                              note: 'Boarded school bus #12',
                             ),
                             icon: const Icon(Icons.directions_bus_outlined),
                             label: const Text('Mark On Bus'),
