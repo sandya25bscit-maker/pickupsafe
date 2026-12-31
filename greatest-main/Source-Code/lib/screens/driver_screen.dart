@@ -231,6 +231,71 @@ class _DriverScreenState extends State<DriverScreen> {
             ),
           ),
           const SizedBox(height: 14),
+          // Prominent Emergency SOS button for drivers
+          FilledButton.icon(
+            onPressed: () {
+              showDialog<void>(
+                context: context,
+                builder: (dialogContext) => AlertDialog(
+                  title: const Row(
+                    children: [
+                      Icon(Icons.emergency, color: Colors.red),
+                      SizedBox(width: 8),
+                      Text('Trigger Emergency SOS?'),
+                    ],
+                  ),
+                  content: const Text(
+                    'This will immediately notify School Administrators and emergency contacts with Driver identity (Suresh Kumar), Bus #12 (TN-37-PS-2048), and current GPS location (11.0284, 76.9712).',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      child: const Text('Cancel'),
+                    ),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: () {
+                        Navigator.of(dialogContext).pop();
+                        if (widget.provider.students.isNotEmpty) {
+                          widget.provider.updateStatus(
+                            widget.provider.students.first.id,
+                            widget.provider.students.first.status,
+                            actorRole: 'EMERGENCY SOS',
+                            note:
+                                'EMERGENCY ALERT from Driver Suresh Kumar • Bus #12 (TN-37-PS-2048) • GPS: 11.0284, 76.9712. Admin & emergency contacts notified.',
+                          );
+                        }
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: Colors.red,
+                            content: Text(
+                              'EMERGENCY SOS SENT to School Admin & Emergency Contacts!',
+                            ),
+                            duration: Duration(seconds: 5),
+                          ),
+                        );
+                      },
+                      child: const Text('Send SOS Alert'),
+                    ),
+                  ],
+                ),
+              );
+            },
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+            ),
+            icon: const Icon(Icons.emergency_outlined),
+            label: const Text(
+              'EMERGENCY SOS ALERT',
+              style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.6),
+            ),
+          ),
+          const SizedBox(height: 14),
           Text(
             'Assigned Students (${widget.provider.students.length})',
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
