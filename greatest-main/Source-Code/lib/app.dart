@@ -7,6 +7,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/driver_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/parent_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/teacher_screen.dart';
 import 'services/auth_service.dart';
@@ -140,6 +141,22 @@ class _RainWaterAppState extends State<RainWaterApp> {
                       isDark ? 'Switch to light mode' : 'Switch to dark mode',
                   icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
                   onPressed: () => _toggleThemeMode(innerContext),
+                ),
+                IconButton(
+                  tooltip: 'Profile & Settings',
+                  icon: const Icon(Icons.account_circle_outlined),
+                  onPressed: () {
+                    Navigator.of(innerContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProfileScreen(
+                          role: _session?.role ?? _provider.currentRole,
+                          initialName:
+                              _session?.displayName ?? _provider.currentRole.label,
+                          onSignOut: _handleSignOut,
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 IconButton(
                   tooltip: 'Sign out',
