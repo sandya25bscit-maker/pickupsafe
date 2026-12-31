@@ -17,6 +17,100 @@ class DriverScreen extends StatefulWidget {
 class _DriverScreenState extends State<DriverScreen> {
   String _routeStatus = 'On Schedule';
 
+  static const _approvedCollectors = <Map<String, String>>[
+    {'name': 'Rajesh Sharma', 'relationship': 'Grandfather'},
+    {'name': 'Lakshmi Devi', 'relationship': 'Aunt'},
+    {'name': 'Authorized Guardian', 'relationship': 'Guardian'},
+  ];
+
+  void _showCollectorHandoverDialog(
+    BuildContext context,
+    StudentRecord student,
+  ) {
+    final otpCtrl = TextEditingController();
+    Map<String, String> selected = _approvedCollectors.first;
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Authorized Collector — ${student.name}'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<Map<String, String>>(
+                initialValue: selected,
+                decoration: const InputDecoration(
+                  labelText: 'Select Approved Collector',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                items: _approvedCollectors
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c,
+                        child: Text('${c['name']} (${c['relationship']})'),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => selected = v);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: otpCtrl,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                decoration: const InputDecoration(
+                  labelText: 'Verify 4-digit Collector OTP',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final ok = widget.provider.verifyOtpAndUpdate(
+                  student.id,
+                  otpCtrl.text,
+                  PickupStatus.droppedOff,
+                  actorRole:
+                      'Driver (Collector: ${selected['name']} - ${selected['relationship']})',
+                );
+                Navigator.of(dialogContext).pop();
+                if (ok) {
+                  widget.provider.updateStatus(
+                    student.id,
+                    PickupStatus.droppedOff,
+                    actorRole: 'System Notify',
+                    note:
+                        'Handed to ${selected['name']} (${selected['relationship']}) • Verified. Parent & Class Teacher notified.',
+                  );
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      ok
+                          ? 'Verified ${selected['name']} (${selected['relationship']}). Parent & Class Teacher notified.'
+                          : 'Invalid OTP. Collector handover blocked.',
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Verify & Notify'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showOtpDialog(
     BuildContext context,
     StudentRecord student,
@@ -206,6 +300,12 @@ class _DriverScreenState extends State<DriverScreen> {
                             ),
                             icon: const Icon(Icons.verified_outlined),
                             label: const Text('Verify OTP & Drop'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () =>
+                                _showCollectorHandoverDialog(context, student),
+                            icon: const Icon(Icons.badge_outlined),
+                            label: const Text('Authorized Collector'),
                           ),
                         ],
                       ),
