@@ -6,6 +6,7 @@ import '../models/pickup_models.dart';
 import '../utils/responsive_layout.dart';
 import '../widgets/background_3d.dart';
 import '../widgets/pickupsafe_logo.dart';
+import 'register_screen.dart';
 
 /// Beautiful glassmorphic login screen for PickupSafe with email/mobile input,
 /// password visibility toggle, validation, and role selector.
@@ -248,6 +249,27 @@ class _LoginScreenState extends State<LoginScreen> {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => RegisterScreen(
+                                      onRegistered: (role) {
+                                        Navigator.of(context).pop();
+                                        widget.onLogin(role);
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                "Don't have an account? Create Account",
+                                style: TextStyle(
+                                  color: Background3D.turquoise,
                                 ),
                               ),
                             ),
