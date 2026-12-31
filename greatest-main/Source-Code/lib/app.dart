@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'providers/app_state_provider.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
@@ -14,8 +15,27 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
+  final AppStateProvider _state = AppStateProvider();
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _state.addListener(_onStateChanged);
+    _state.init();
+  }
+
+  @override
+  void dispose() {
+    _state.removeListener(_onStateChanged);
+    _state.dispose();
+    super.dispose();
+  }
+
+  void _onStateChanged() {
+    if (mounted) setState(() {});
+  }
 
   void _toggleThemeMode(BuildContext context) {
     final brightness = Theme.of(context).brightness;
@@ -35,9 +55,16 @@ class _RainWaterAppState extends State<RainWaterApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      DashboardScreen(onCalculate: () => setState(() => _selectedIndex = 1)),
-      const CalculatorScreen(),
-      const HistoryScreen(),
+      DashboardScreen(
+        onCalculate: () => setState(() => _selectedIndex = 1),
+        entries: _state.entries,
+      ),
+      CalculatorScreen(onSave: _state.addEntry),
+      HistoryScreen(
+        entries: _state.entries,
+        onDelete: _state.deleteEntry,
+        onClear: _state.clearEntries,
+      ),
       const GuideScreen(),
     ];
 
@@ -55,7 +82,8 @@ class _RainWaterAppState extends State<RainWaterApp> {
               title: Text(_titles[_selectedIndex]),
               actions: [
                 IconButton(
-                  tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+                  tooltip:
+                      isDark ? 'Switch to light mode' : 'Switch to dark mode',
                   icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
                   onPressed: () => _toggleThemeMode(innerContext),
                 ),
