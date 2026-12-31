@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/pickup_models.dart';
 import '../providers/pickup_safe_provider.dart';
+import '../widgets/pickupsafe_logo.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({
@@ -33,26 +34,13 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.shield, color: Colors.white),
-                    SizedBox(width: 8),
-                    Text(
-                      'PICKUPSAFE',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
+                const PickupSafeLogo(size: 56, onDark: true),
+                const SizedBox(height: 12),
                 const Text(
                   'Secure school pickup & drop management',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
