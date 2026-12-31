@@ -139,16 +139,44 @@ class PickupSafeProvider extends ChangeNotifier {
     PickupStatus status, {
     required String actorRole,
     String? note,
+    String driverInfo = 'Driver: Suresh Kumar (Bus #12 • TN-37-PS-2048)',
+    String gpsLocation = '11.0284, 76.9712',
   }) {
     final index = _students.indexWhere((s) => s.id == studentId);
     if (index == -1) return;
     final student = _students[index];
+    final now = DateTime.now();
+    final dateStr =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final timeStr = _nowTime();
+
+    final detailNote = switch (status) {
+      PickupStatus.boarded =>
+        'Picked up on $dateStr at $timeStr • ${student.stopName} ($gpsLocation) • $driverInfo. Parent & Class Teacher notified.',
+      PickupStatus.droppedOff =>
+        'Dropped safely on $dateStr at $timeStr • ${student.stopName} ($gpsLocation) • $driverInfo.',
+      _ => note ?? 'Status updated to ${status.label}',
+    };
+
     _students[index] = student.copyWith(
       status: status,
-      updatedAt: _nowTime(),
-      note: note ?? 'Status updated to ${status.label}',
+      updatedAt: '$dateStr $timeStr',
+      note: detailNote,
     );
-    _addLog('${student.name} marked as ${status.label}.', actorRole);
+
+    if (status == PickupStatus.boarded) {
+      _addLog(
+        'AUTO-NOTIFY Parent (${student.parentName}) & Class Teacher: ${student.name} picked up at $timeStr • ${student.stopName} • $driverInfo',
+        'System',
+      );
+    } else if (status == PickupStatus.droppedOff) {
+      _addLog(
+        'DROP CONFIRMED: ${student.name} dropped on $dateStr at $timeStr • $gpsLocation • $driverInfo',
+        actorRole,
+      );
+    } else {
+      _addLog('${student.name} marked as ${status.label}.', actorRole);
+    }
     notifyListeners();
   }
 
