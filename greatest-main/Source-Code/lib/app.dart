@@ -5,6 +5,7 @@ import 'screens/admin_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/driver_screen.dart';
 import 'screens/parent_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/teacher_screen.dart';
 import 'theme/app_theme.dart';
 import 'widgets/background_3d.dart';
@@ -20,6 +21,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final PickupSafeProvider _provider = PickupSafeProvider();
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  bool _showSplash = true;
 
   @override
   void initState() {
@@ -73,7 +75,9 @@ class _RainWaterAppState extends State<RainWaterApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: Builder(
+      home: _showSplash
+          ? SplashScreen(onFinished: () => setState(() => _showSplash = false))
+          : Builder(
         builder: (innerContext) {
           final isDark = Theme.of(innerContext).brightness == Brightness.dark;
           return Scaffold(
