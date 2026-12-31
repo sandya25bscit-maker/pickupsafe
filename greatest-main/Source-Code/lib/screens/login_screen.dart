@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pickup_models.dart';
 import '../utils/responsive_layout.dart';
@@ -26,9 +27,31 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
+  static const _rememberKey = 'pickupsafe_remember_me';
+  static const _identifierKey = 'pickupsafe_saved_identifier';
+
   bool _obscurePassword = true;
   bool _rememberMe = true;
   UserRole _selectedRole = UserRole.parent;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedIdentifier();
+  }
+
+  Future<void> _loadSavedIdentifier() async {
+    final prefs = await SharedPreferences.getInstance();
+    final remember = prefs.getBool(_rememberKey) ?? true;
+    final saved = prefs.getString(_identifierKey) ?? '';
+    if (!mounted) return;
+    setState(() {
+      _rememberMe = remember;
+      if (remember && saved.isNotEmpty) {
+        _identifierController.text = saved;
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -58,9 +81,71 @@ class _LoginScreenState extends State<LoginScreen> {
     return null;
   }
 
-  void _handleSubmit() {
+  Future<void> _handleSubmit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_rememberKey, _rememberMe);
+    if (_rememberMe) {
+      await prefs.setString(_identifierKey, _identifierController.text.trim());
+    } else {
+      await prefs.remove(_identifierKey);
+    }
+    if (!mounted) return;
     widget.onLogin(_selectedRole);
+  }
+
+  void _showForgotPasswordDialog() {
+    final resetCtrl = TextEditingController(text: _identifierController.text);
+    final dialogFormKey = GlobalKey<FormState>();
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Form(
+          key: dialogFormKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Enter your registered email or mobile number to receive a password reset link.',
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: resetCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email or Mobile Number',
+                  prefixIcon: Icon(Icons.mark_email_read_outlined),
+                  border: OutlineInputBorder(),
+                ),
+                validator: _validateIdentifier,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (!(dialogFormKey.currentState?.validate() ?? false)) return;
+              final target = resetCtrl.text.trim();
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Reset link sent to $target'),
+                ),
+              );
+            },
+            child: const Text('Send Reset Link'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -213,15 +298,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                                 const Spacer(),
                                 TextButton(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Password reset link sent (offline demo).',
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                  onPressed: _showForgotPasswordDialog,
                                   child: const Text(
                                     'Forgot Password?',
                                     style: TextStyle(
