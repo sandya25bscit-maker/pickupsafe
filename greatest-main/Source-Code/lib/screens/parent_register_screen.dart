@@ -31,11 +31,29 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
   final _confirmCtrl = TextEditingController();
 
   // Child linking / registration fields
+  final _emergencyCtrl = TextEditingController();
   final _studentNameCtrl = TextEditingController();
   final _admissionNoCtrl = TextEditingController();
   final _classCtrl = TextEditingController();
   final _sectionCtrl = TextEditingController();
   final List<Map<String, String>> _linkedChildren = [];
+  String _relationship = 'Father';
+  int _avatarIndex = 0;
+  bool _avatarSaved = false;
+
+  static const _relationships = <String>['Father', 'Mother', 'Guardian'];
+  static const _avatarColors = <Color>[
+    Color(0xFF1E88FF),
+    Color(0xFF19E2D1),
+    Color(0xFF0A1931),
+    Color(0xFF7B61FF),
+  ];
+  static const _avatarIcons = <IconData>[
+    Icons.person,
+    Icons.family_restroom,
+    Icons.favorite,
+    Icons.verified_user,
+  ];
 
   late final AnimationController _animController;
   late final Animation<double> _cardFade;
@@ -80,6 +98,7 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _mobileCtrl.dispose();
+    _emergencyCtrl.dispose();
     _passwordCtrl.dispose();
     _confirmCtrl.dispose();
     _studentNameCtrl.dispose();
@@ -252,6 +271,102 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
                                   ),
                                 ),
                                 const SizedBox(height: 20),
+                                // Profile picture preview, change & save
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 36,
+                                        backgroundColor:
+                                            _avatarColors[_avatarIndex],
+                                        child: Icon(
+                                          _avatarIcons[_avatarIndex],
+                                          size: 34,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Wrap(
+                                        spacing: 8,
+                                        alignment: WrapAlignment.center,
+                                        children: [
+                                          TextButton.icon(
+                                            onPressed: () => setState(() {
+                                              _avatarIndex = (_avatarIndex + 1) %
+                                                  _avatarColors.length;
+                                              _avatarSaved = false;
+                                            }),
+                                            icon: const Icon(
+                                              Icons.photo_camera_outlined,
+                                              size: 18,
+                                              color: Background3D.turquoise,
+                                            ),
+                                            label: const Text(
+                                              'Change Photo',
+                                              style: TextStyle(
+                                                color: Background3D.turquoise,
+                                              ),
+                                            ),
+                                          ),
+                                          TextButton.icon(
+                                            onPressed: () {
+                                              setState(
+                                                () => _avatarSaved = true,
+                                              );
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Profile picture saved.',
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                            icon: Icon(
+                                              _avatarSaved
+                                                  ? Icons.check_circle
+                                                  : Icons.save_outlined,
+                                              size: 18,
+                                              color: Colors.white,
+                                            ),
+                                            label: Text(
+                                              _avatarSaved
+                                                  ? 'Saved'
+                                                  : 'Save Photo',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                DropdownButtonFormField<String>(
+                                  initialValue: _relationship,
+                                  dropdownColor: Background3D.navyBlue,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Relationship',
+                                    icon: Icons.people_outline,
+                                  ),
+                                  items: _relationships
+                                      .map(
+                                        (rel) => DropdownMenuItem<String>(
+                                          value: rel,
+                                          child: Text(rel),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      setState(() => _relationship = v);
+                                    }
+                                  },
+                                ),
+                                const SizedBox(height: 12),
                                 TextFormField(
                                   controller: _nameCtrl,
                                   style: const TextStyle(color: Colors.white),
@@ -296,6 +411,23 @@ class _ParentRegisterScreenState extends State<ParentRegisterScreen>
                                               .length <
                                           10
                                       ? 'Enter a valid 10-digit mobile number'
+                                      : null,
+                                ),
+                                const SizedBox(height: 12),
+                                TextFormField(
+                                  controller: _emergencyCtrl,
+                                  keyboardType: TextInputType.phone,
+                                  style: const TextStyle(color: Colors.white),
+                                  decoration: _glassDecoration(
+                                    label: 'Emergency Contact Number',
+                                    icon: Icons.emergency_outlined,
+                                    hint: '9845099887',
+                                  ),
+                                  validator: (v) => (v ?? '')
+                                              .replaceAll(RegExp(r'\D'), '')
+                                              .length <
+                                          10
+                                      ? 'Enter a valid 10-digit emergency number'
                                       : null,
                                 ),
                                 const SizedBox(height: 12),
