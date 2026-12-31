@@ -9,6 +9,7 @@ import 'screens/login_screen.dart';
 import 'screens/parent_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/teacher_screen.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 import 'utils/responsive_layout.dart';
 import 'widgets/background_3d.dart';
@@ -22,16 +23,35 @@ class RainWaterApp extends StatefulWidget {
 
 class _RainWaterAppState extends State<RainWaterApp> {
   final PickupSafeProvider _provider = PickupSafeProvider();
+  final AuthService _authService = AuthService();
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   bool _showSplash = true;
   bool _isLoggedIn = false;
+  AuthSession? _session;
 
   @override
   void initState() {
     super.initState();
     _provider.addListener(_onChanged);
   }
+
+  Future<void> _handleSignOut() async {
+    await _authService.signOut();
+    if (!mounted) return;
+    setState(() {
+      _session = null;
+      _isLoggedIn = false;
+      _selectedIndex = 0;
+    });
+  }
+
+  int _tabForRole(UserRole role) => switch (role) {
+        UserRole.parent => 1,
+        UserRole.driver => 2,
+        UserRole.teacher => 3,
+        UserRole.admin => 4,
+      };
 
   @override
   void dispose() {
@@ -86,13 +106,14 @@ class _RainWaterAppState extends State<RainWaterApp> {
                   onLogin: (role) {
                     _provider.setRole(role);
                     setState(() {
+                      _session = AuthSession(
+                        identifier: role.label.toLowerCase(),
+                        displayName: role.label,
+                        role: role,
+                        loggedInAt: DateTime.now(),
+                      );
                       _isLoggedIn = true;
-                      _selectedIndex = switch (role) {
-                        UserRole.parent => 1,
-                        UserRole.driver => 2,
-                        UserRole.teacher => 3,
-                        UserRole.admin => 4,
-                      };
+                      _selectedIndex = _tabForRole(role);
                     });
                   },
                 )
@@ -108,13 +129,22 @@ class _RainWaterAppState extends State<RainWaterApp> {
 
           return Scaffold(
             appBar: AppBar(
-              title: Text(_titles[_selectedIndex]),
+              title: Text(
+                _session == null
+                    ? _titles[_selectedIndex]
+                    : '${_titles[_selectedIndex]} • ${_session!.role.label}',
+              ),
               actions: [
                 IconButton(
                   tooltip:
                       isDark ? 'Switch to light mode' : 'Switch to dark mode',
                   icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
                   onPressed: () => _toggleThemeMode(innerContext),
+                ),
+                IconButton(
+                  tooltip: 'Sign out',
+                  icon: const Icon(Icons.logout),
+                  onPressed: _handleSignOut,
                 ),
               ],
             ),
