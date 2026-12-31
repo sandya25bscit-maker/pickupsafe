@@ -7,6 +7,7 @@ import '../models/pickup_models.dart';
 import '../utils/responsive_layout.dart';
 import '../widgets/background_3d.dart';
 import '../widgets/pickupsafe_logo.dart';
+import 'password_recovery_screen.dart';
 import 'register_screen.dart';
 
 /// Beautiful glassmorphic login screen for PickupSafe with email/mobile input,
@@ -95,55 +96,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _showForgotPasswordDialog() {
-    final resetCtrl = TextEditingController(text: _identifierController.text);
-    final dialogFormKey = GlobalKey<FormState>();
-
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: Form(
-          key: dialogFormKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Enter your registered email or mobile number to receive a password reset link.',
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: resetCtrl,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
-                  labelText: 'Email or Mobile Number',
-                  prefixIcon: Icon(Icons.mark_email_read_outlined),
-                  border: OutlineInputBorder(),
-                ),
-                validator: _validateIdentifier,
-              ),
-            ],
-          ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PasswordRecoveryScreen(
+          initialIdentifier: _identifierController.text.trim(),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (!(dialogFormKey.currentState?.validate() ?? false)) return;
-              final target = resetCtrl.text.trim();
-              Navigator.of(dialogContext).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Reset link sent to $target'),
-                ),
-              );
-            },
-            child: const Text('Send Reset Link'),
-          ),
-        ],
       ),
     );
   }
