@@ -5,6 +5,9 @@ on:
     branches: [master, main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -39,6 +42,14 @@ jobs:
         with:
           name: pickupsafe-release-apk
           path: greatest-main/Source-Code/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Publish Direct Download Release (app-release.apk)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: PickupSafe v1.0.0
+          body: Direct Android APK download for PickupSafe.
+          files: greatest-main/Source-Code/build/app/outputs/flutter-apk/app-release.apk
 
   build-web:
     runs-on: ubuntu-latest
