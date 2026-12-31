@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'models/pickup_models.dart';
 import 'providers/pickup_safe_provider.dart';
 import 'screens/admin_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/driver_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/parent_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/teacher_screen.dart';
@@ -23,6 +25,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   bool _showSplash = true;
+  bool _isLoggedIn = false;
 
   @override
   void initState() {
@@ -78,7 +81,22 @@ class _RainWaterAppState extends State<RainWaterApp> {
       themeMode: _themeMode,
       home: _showSplash
           ? SplashScreen(onFinished: () => setState(() => _showSplash = false))
-          : Builder(
+          : !_isLoggedIn
+              ? LoginScreen(
+                  onLogin: (role) {
+                    _provider.setRole(role);
+                    setState(() {
+                      _isLoggedIn = true;
+                      _selectedIndex = switch (role) {
+                        UserRole.parent => 1,
+                        UserRole.driver => 2,
+                        UserRole.teacher => 3,
+                        UserRole.admin => 4,
+                      };
+                    });
+                  },
+                )
+              : Builder(
         builder: (innerContext) {
           final isDark = Theme.of(innerContext).brightness == Brightness.dark;
           final isTablet = ResponsiveLayout.isTablet(innerContext);
